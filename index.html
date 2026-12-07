@@ -185,6 +185,16 @@
             background-color: #219653;
         }
 
+        .btn-edit {
+            background-color: #2980b9;
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .btn-edit:hover {
+            background-color: #1f6391;
+        }
+
         .btn-danger {
             background-color: #e74c3c;
             padding: 4px 8px;
@@ -215,7 +225,34 @@
 
         table.data-table th:nth-child(1), table.data-table td:nth-child(1) { width: 45px; }
         table.data-table th:nth-child(2), table.data-table td:nth-child(2) { font-size: 10.5px; white-space: nowrap; }
-        table.data-table th:nth-child(6), table.data-table td:nth-child(6) { width: 55px; }
+        table.data-table th:nth-child(7), table.data-table td:nth-child(7) { width: 95px; }
+
+        .multi-select-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fafafa;
+        }
+
+        .multi-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff;
+            border: 1px solid #bbb;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .multi-chip input {
+            cursor: pointer;
+        }
 
         .summary-box {
             margin-top: 15px;
@@ -254,11 +291,86 @@
             padding: 10px;
         }
 
+        /* Preview Zoom & Stats Bar */
+        .preview-topbar {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 10px 12px;
+            background: #2c3e50;
+            color: #fff;
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .preview-stat-badge {
+            background: rgba(255, 255, 255, 0.14);
+            padding: 4px 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .preview-zoom-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .zoom-btn {
+            background: #34495e;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px;
+            padding: 3px 9px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+
+        .zoom-btn:hover {
+            background: #1abc9c;
+            color: #000;
+        }
+
+        .zoom-label {
+            min-width: 46px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bills-zoom-wrapper {
+            transform-origin: top center;
+            transition: transform 0.15s ease;
+        }
+
         .page-container {
             width: 210mm;
             height: 297mm;
             max-height: 297mm;
-            margin: 0 auto;
+            margin: 0 auto 12px auto;
             background: white;
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -280,6 +392,7 @@
             height: 132mm;
             max-height: 132mm;
             overflow: hidden;
+            position: relative;
         }
 
         .bill-header {
@@ -334,6 +447,18 @@
             font-weight: bold;
         }
 
+        .cancel-bill-entry-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            padding: 0 4px;
+            font-size: 8px;
+            cursor: pointer;
+            margin-right: 3px;
+            line-height: 1.2;
+        }
+
         .signatures {
             display: flex;
             justify-content: space-between;
@@ -352,7 +477,7 @@
                 background: none;
                 padding: 0;
             }
-            .no-print, .app-header, .menu-dropdown, .modal-header-actions, .floating-down-btn {
+            .no-print, .app-header, .menu-dropdown, .modal-header-actions, .preview-topbar, .floating-down-btn, .cancel-bill-entry-btn {
                 display: none !important;
             }
             .modal {
@@ -362,6 +487,11 @@
             }
             .modal-content-area {
                 display: block;
+                background: none !important;
+                padding: 0 !important;
+            }
+            .bills-zoom-wrapper {
+                transform: none !important;
             }
             .page-container {
                 box-shadow: none;
@@ -380,6 +510,25 @@
     </style>
 </head>
 <body>
+
+    <!-- First-Time Welcome Screen (Only when opened for the first time on a device) -->
+    <div id="welcomeScreen" class="container" style="max-width: 420px; margin: 60px auto; padding: 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-top: 5px solid #27ae60; display: none;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #2c3e50; font-size: 20px; margin-bottom: 5px;">خوش آمدید (Welcome)</h2>
+            <p style="font-size: 12px; color: #7f8c8d; font-weight: bold;">براہ کرم اپنا موبائل نمبر درج کریں (جو سیٹنگز میں ID NO میں محفوظ ہو جائے گا)</p>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label style="color: #34495e;">موبائل نمبر (Mobile Number):</label>
+            <input type="tel" id="welcomeMobileInput" placeholder="موبائل نمبر لکھیں" style="padding: 10px; border-radius: 6px; text-align: left;" dir="ltr">
+        </div>
+
+        <button class="btn" style="width: 100%; padding: 10px; border-radius: 6px; font-size: 14px; background: #27ae60;" onclick="saveWelcomeMobile()">محفوظ کریں اور آگے بڑھیں</button>
+
+        <div style="text-align: center; margin-top: 25px; padding-top: 10px; border-top: 1px solid #eee; font-size: 11px; color: #95a5a6; font-weight: bold;">
+            Developed by MHA
+        </div>
+    </div>
 
     <!-- Beautiful Password Login Screen -->
     <div id="loginScreen" class="container" style="max-width: 420px; margin: 60px auto; padding: 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-top: 5px solid #2c3e50; display: none;">
@@ -422,7 +571,7 @@
     </div>
 
     <!-- Main Application Container -->
-    <div id="mainApp" class="container no-print">
+    <div id="mainApp" class="container no-print" style="display: none;">
         
         <!-- App Header with Hamburger Menu -->
         <div class="app-header">
@@ -432,8 +581,6 @@
                 <div id="menuDropdown" class="menu-dropdown">
                     <button class="tab-btn active" onclick="switchTab('entryTab')">روزانہ انٹری</button>
                     <button class="tab-btn" onclick="switchTab('dbTab')">ڈیٹا بیس اور بل</button>
-                    <button class="tab-btn" onclick="switchTab('bankEntryTab')">بینک انٹری (SB/CD)</button>
-                    <button class="tab-btn" onclick="switchTab('bankDbTab')">بینک ڈیٹا بیس</button>
                     <button class="tab-btn" onclick="switchTab('totalsTab')">کل ٹوٹل رپورٹ (Totals)</button>
                     <button class="tab-btn" onclick="switchTab('settingsTab')">سیٹنگز</button>
                 </div>
@@ -442,7 +589,7 @@
 
         <!-- Daily Entry Tab -->
         <div id="entryTab" class="section-content active">
-            <h3>نیا خرچہ درج کریں (نقد)</h3>
+            <h3>نیا خرچہ درج کریں</h3>
             <div class="form-row">
                 <div class="form-group">
                     <label>تاریخ:</label>
@@ -451,6 +598,14 @@
                 <div class="form-group">
                     <label>نام اشیاء:</label>
                     <input type="text" id="entryItem" placeholder="مثال: گوشت">
+                </div>
+                <div class="form-group">
+                    <label>طریقہ / اکاؤنٹ (Method):</label>
+                    <select id="entryMethod">
+                        <option value="Cash">Cash</option>
+                        <option value="SB">SB</option>
+                        <option value="CD">CD</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>مد (Dropdown):</label>
@@ -470,7 +625,7 @@
         <div id="dbTab" class="section-content">
             <div id="topAnchor"></div>
 
-            <h3>خرچہ کا ریکارڈ اور بل جنریشن (نقد)</h3>
+            <h3>خرچہ کا ریکارڈ اور بل جنریشن</h3>
             
             <div class="form-row">
                 <div class="form-group">
@@ -482,14 +637,23 @@
                     <input type="date" id="filterEndDate" oninput="filterData()">
                 </div>
                 <div class="form-group">
-                    <label>مد کے لحاظ سے فلٹر:</label>
-                    <select id="filterMod" onchange="filterData()">
-                        <option value="">-- تمام مدات --</option>
-                    </select>
-                </div>
-                <div class="form-group">
                     <label>تلاش کریں (Search Item):</label>
                     <input type="text" id="searchKeyword" placeholder="اشیائے نام لکھیں..." oninput="filterData()">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="min-width: 240px;">
+                    <label>طریقہ فلٹر (Multiple Selection - SB / CD / Cash):</label>
+                    <div class="multi-select-box" id="filterMethodBox">
+                        <label class="multi-chip"><input type="checkbox" class="filter-method-cb" value="SB" onchange="filterData()"> SB</label>
+                        <label class="multi-chip"><input type="checkbox" class="filter-method-cb" value="CD" onchange="filterData()"> CD</label>
+                        <label class="multi-chip"><input type="checkbox" class="filter-method-cb" value="Cash" onchange="filterData()"> Cash</label>
+                    </div>
+                </div>
+                <div class="form-group" style="min-width: 280px;">
+                    <label>مد کے لحاظ سے فلٹر (Multiple Selection):</label>
+                    <div class="multi-select-box" id="filterModBox"></div>
                 </div>
             </div>
 
@@ -512,6 +676,7 @@
                     <tr>
                         <th>S.No</th>
                         <th>تاریخ</th>
+                        <th>طریقہ</th>
                         <th>نام اشیاء</th>
                         <th>مد</th>
                         <th>قیمت</th>
@@ -529,114 +694,9 @@
             <div id="bottomAnchor"></div>
         </div>
 
-        <!-- Bank Entry Tab -->
-        <div id="bankEntryTab" class="section-content">
-            <h3>نیا بینک خرچہ درج کریں (SB / CD)</h3>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>تاریخ:</label>
-                    <input type="date" id="bankEntryDate">
-                </div>
-                <div class="form-group">
-                    <label>اکاؤنٹ:</label>
-                    <select id="bankEntryAcc">
-                        <option value="SB">SB</option>
-                        <option value="CD">CD</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>نام اشیاء:</label>
-                    <input type="text" id="bankEntryItem" placeholder="مثال: چائے">
-                </div>
-                <div class="form-group">
-                    <label>مد (Dropdown):</label>
-                    <select id="bankEntryMod">
-                        <option value="">-- مد منتخب کریں --</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>قیمت:</label>
-                    <input type="number" id="bankEntryPrice" placeholder="مثال: 500">
-                </div>
-            </div>
-            <button class="btn" onclick="addBankEntry()">بینک انٹری محفوظ کریں</button>
-        </div>
-
-        <!-- Bank Database Tab -->
-        <div id="bankDbTab" class="section-content">
-            <div id="bankTopAnchor"></div>
-
-            <h3>بینک خرچہ کا ریکارڈ اور بل جنریشن (SB / CD)</h3>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label>از تاریخ:</label>
-                    <input type="date" id="bankFilterStartDate" oninput="filterBankData()">
-                </div>
-                <div class="form-group">
-                    <label>تا تاریخ:</label>
-                    <input type="date" id="bankFilterEndDate" oninput="filterBankData()">
-                </div>
-                <div class="form-group">
-                    <label>اکاؤنٹ فلٹر:</label>
-                    <select id="bankFilterAcc" onchange="filterBankData()">
-                        <option value="">-- تمام اکاؤنٹس --</option>
-                        <option value="SB">SB</option>
-                        <option value="CD">CD</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>مد کے لحاظ سے فلٹر:</label>
-                    <select id="bankFilterMod" onchange="filterBankData()">
-                        <option value="">-- تمام مدات --</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>تلاش کریں (Search Item):</label>
-                    <input type="text" id="bankSearchKeyword" placeholder="اشیائے نام لکھیں..." oninput="filterBankData()">
-                </div>
-            </div>
-
-            <div class="form-row" style="background: #fdf3e6; padding: 10px; border-radius: 6px; border: 1px solid #f3d1b0; align-items: flex-end;">
-                <div class="form-group">
-                    <label>ماہانہ / سالانہ رپورٹ (Month Report):</label>
-                    <input type="month" id="bankReportMonthInput" onchange="filterBankByMonth()">
-                </div>
-                <div class="form-group">
-                    <button class="btn" style="background-color: #8e44ad;" onclick="resetBankReportFilter()">تمام ریکارڈ دیکھیں</button>
-                </div>
-            </div>
-
-            <div style="margin-top: 15px;">
-                <button class="btn" style="background-color: #e67e22;" onclick="openBankPdfModal()">PDF / بل پرنٹ کریں (10 Items/Bill)</button>
-            </div>
-
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>S.No</th>
-                        <th>تاریخ</th>
-                        <th>اکاؤنٹ</th>
-                        <th>نام اشیاء</th>
-                        <th>مد</th>
-                        <th>قیمت</th>
-                        <th>عمل</th>
-                    </tr>
-                </thead>
-                <tbody id="bankDbTableBody"></tbody>
-            </table>
-
-            <div class="summary-box" id="bankSummaryBox">
-                <h4>فلٹر شدہ خلاصہ (Summary):</h4>
-                <div id="bankSummaryContent">کل خرچہ: 0</div>
-            </div>
-
-            <div id="bankBottomAnchor"></div>
-        </div>
-
         <!-- Totals & Master Summary Tab -->
         <div id="totalsTab" class="section-content">
-            <h3>کل خرچہ رپورٹ (نقد اور بینک مجموعی)</h3>
+            <h3>کل خرچہ رپورٹ (مجموعی)</h3>
             
             <div class="form-row">
                 <div class="form-group">
@@ -744,6 +804,42 @@
         </div>
     </div>
 
+    <!-- Edit Entry Modal -->
+    <div id="editEntryModal" class="modal">
+        <div class="container" style="max-width: 450px; margin: 50px auto;">
+            <h3>انٹری میں ترمیم کریں (Edit Entry)</h3>
+            <input type="hidden" id="editEntryId">
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>تاریخ:</label>
+                <input type="date" id="editEntryDate">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>طریقہ (Method):</label>
+                <select id="editEntryMethod">
+                    <option value="Cash">Cash</option>
+                    <option value="SB">SB</option>
+                    <option value="CD">CD</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>نام اشیاء:</label>
+                <input type="text" id="editEntryItem">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>مد (Category):</label>
+                <select id="editEntryMod"></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>قیمت:</label>
+                <input type="number" id="editEntryPrice">
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn btn-danger" onclick="closeEditEntryModal()">منسوخ کریں</button>
+                <button class="btn" onclick="saveEditedEntry()">تبدیلی محفوظ کریں</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ChatGPT Style Floating Centered Smart Arrow Button -->
     <button id="floatingDownBtn" class="floating-down-btn no-print" onclick="handleSmartScroll()" style="display: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); z-index: 999; background-color: rgba(44, 62, 80, 0.9); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 40px; height: 40px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); align-items: center; justify-content: center; transition: background 0.2s;">
         ↓
@@ -760,28 +856,48 @@
         </div>
     </div>
 
-    <!-- Export Date Range & Name Modal -->
+    <!-- Export Filter & File Name Modal -->
     <div id="exportModal" class="modal">
-        <div class="container" style="max-width: 400px; margin: 50px auto;">
-            <h3>بیک اپ ایکسپورٹ کی تفصیلات</h3>
+        <div class="container" style="max-width: 460px; margin: 40px auto;">
+            <h3>بیک اپ ایکسپورٹ فلٹرز اور فائل کا نام</h3>
             <div class="form-group" style="margin-bottom: 10px;">
-                <label>ریکارڈ کی قسم منتخب کریں:</label>
-                <select id="exportTypeSelect">
-                    <option value="naqd">نقد (Cash Records)</option>
-                    <option value="bank">بینک (Bank Records)</option>
+                <label>طریقہ / اکاؤنٹ منتخب کریں:</label>
+                <select id="exportTypeSelect" onchange="updateDefaultExportFileName()">
+                    <option value="ALL">تمام (BANK + CASH)</option>
+                    <option value="BANK_CASH">BANK + CASH (SB + CD + Cash)</option>
+                    <option value="BANK">صرف BANK (SB + CD)</option>
+                    <option value="Cash">صرف Cash</option>
+                    <option value="SB">صرف SB</option>
+                    <option value="CD">صرف CD</option>
                 </select>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
-                <label>اپنا نام درج کریں (Your Name):</label>
-                <input type="text" id="exportUserName" placeholder="مثال: Aijaz">
+                <label>مد کے لحاظ سے فلٹر (اختیاری):</label>
+                <select id="exportModSelect" onchange="updateDefaultExportFileName()">
+                    <option value="">-- تمام مدات --</option>
+                </select>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
-                <label>از تاریخ (Start Date - اختیاری):</label>
-                <input type="date" id="exportStartDate">
+                <label>تلاش / خاص نام (Search Item - اختیاری):</label>
+                <input type="text" id="exportKeyword" placeholder="اشیائے نام لکھیں..." oninput="updateDefaultExportFileName()">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>از تاریخ (اختیاری):</label>
+                    <input type="date" id="exportStartDate" onchange="updateDefaultExportFileName()">
+                </div>
+                <div class="form-group">
+                    <label>تا تاریخ (اختیاری):</label>
+                    <input type="date" id="exportEndDate" onchange="updateDefaultExportFileName()">
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>اپنا نام درج کریں (Your Name):</label>
+                <input type="text" id="exportUserName" placeholder="مثال: Aijaz" oninput="updateDefaultExportFileName()">
             </div>
             <div class="form-group" style="margin-bottom: 15px;">
-                <label>تا تاریخ (End Date - اختیاری):</label>
-                <input type="date" id="exportEndDate">
+                <label>فائل کا نام (Editable File Name):</label>
+                <input type="text" id="exportFileNameInput" placeholder="backup_file.json" dir="ltr" style="text-align: left;">
             </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
                 <button class="btn btn-danger" onclick="closeExportModal()">منسوخ کریں</button>
@@ -792,15 +908,33 @@
 
     <!-- PDF Generation Options Modal -->
     <div id="pdfModal" class="modal">
-        <div class="container" style="max-width: 450px; margin: 40px auto;">
-            <h3>بل جنریشن کی تفصیلات</h3>
-            <div class="form-group" style="margin-bottom: 10px;">
-                <label>از تاریخ:</label>
-                <input type="date" id="pdfStartDate">
+        <div class="container" style="max-width: 460px; margin: 40px auto;">
+            <h3>بل جنریشن کی تفصیلات اور فلٹرز</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>از تاریخ:</label>
+                    <input type="date" id="pdfStartDate">
+                </div>
+                <div class="form-group">
+                    <label>تا تاریخ:</label>
+                    <input type="date" id="pdfEndDate">
+                </div>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
-                <label>تا تاریخ:</label>
-                <input type="date" id="pdfEndDate">
+                <label>طریقہ فلٹر (Multiple Selection - خالی چھوڑنے پر تمام):</label>
+                <div class="multi-select-box" id="pdfMethodBox">
+                    <label class="multi-chip"><input type="checkbox" class="pdf-method-cb" value="SB"> SB</label>
+                    <label class="multi-chip"><input type="checkbox" class="pdf-method-cb" value="CD"> CD</label>
+                    <label class="multi-chip"><input type="checkbox" class="pdf-method-cb" value="Cash"> Cash</label>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>مد فلٹر (Multiple Selection - خالی چھوڑنے پر تمام):</label>
+                <div class="multi-select-box" id="pdfModBox"></div>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label>اشیاء تلاش کریں (Search Item - اختیاری):</label>
+                <input type="text" id="pdfSearchKeyword" placeholder="نام اشیاء...">
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
                 <label>معرفت:</label>
@@ -817,48 +951,27 @@
         </div>
     </div>
 
-    <!-- Bank PDF Generation Options Modal -->
-    <div id="bankPdfModal" class="modal">
-        <div class="container" style="max-width: 450px; margin: 40px auto;">
-            <h3>بینک بل جنریشن کی تفصیلات</h3>
-            <div class="form-group" style="margin-bottom: 10px;">
-                <label>از تاریخ:</label>
-                <input type="date" id="bankPdfStartDate">
-            </div>
-            <div class="form-group" style="margin-bottom: 10px;">
-                <label>تا تاریخ:</label>
-                <input type="date" id="bankPdfEndDate">
-            </div>
-            <div class="form-group" style="margin-bottom: 10px;">
-                <label>اکاؤنٹ فلٹر:</label>
-                <select id="bankPdfAcc">
-                    <option value="">-- تمام اکاؤنٹس --</option>
-                    <option value="SB">SB</option>
-                    <option value="CD">CD</option>
-                </select>
-            </div>
-            <div class="form-group" style="margin-bottom: 10px;">
-                <label>معرفت:</label>
-                <input type="text" id="bankPdfMoarif" value="حافظ اعجاز سلیمان صاحب مدرس مدرسہ">
-            </div>
-            <div class="form-group" style="margin-bottom: 15px;">
-                <label>شروع بل نمبر (Start Bill No):</label>
-                <input type="number" id="bankPdfStartBillNo" value="1">
-            </div>
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                <button class="btn btn-danger" onclick="closeBankPdfModal()">منسوخ کریں</button>
-                <button class="btn" onclick="generateBankBillsPDF()">بل دیکھیں / پرنٹ کریں</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Generated Bills Preview Modal -->
     <div id="billPreviewModal" class="modal" style="background: rgba(0,0,0,0.8);">
-        <div class="modal-header-actions" style="text-align: right; padding: 10px; background: #2c3e50; max-width: 950px; margin: 0 auto; border-radius: 6px 6px 0 0;">
-            <button class="btn btn-danger" onclick="closeBillPreview()">بند کریں</button>
-            <button class="btn" style="background-color: #27ae60; margin-right: 10px;" onclick="window.print()">پرنٹ / رنگین PDF ڈاؤن لوڈ کریں</button>
+        <div class="preview-topbar">
+            <div class="preview-stats">
+                <span class="preview-stat-badge" id="previewBillCount">کل بل: 0</span>
+                <span class="preview-stat-badge" id="previewItemCount">کل اشیاء: 0</span>
+            </div>
+
+            <div class="preview-zoom-controls">
+                <button type="button" class="zoom-btn" onclick="zoomPreview(-0.15)" title="Zoom Out">-</button>
+                <span class="zoom-label" id="previewZoomLabel">100%</span>
+                <button type="button" class="zoom-btn" onclick="zoomPreview(0.15)" title="Zoom In">+</button>
+                <button type="button" class="zoom-btn" onclick="resetPreviewZoom()" title="Reset Zoom">Reset</button>
+            </div>
+
+            <div class="preview-actions">
+                <button class="btn btn-danger" onclick="closeBillPreview()">بند کریں</button>
+                <button class="btn" style="background-color: #27ae60;" onclick="window.print()">پرنٹ / رنگین PDF ڈاؤن لوڈ کریں</button>
+            </div>
         </div>
-        <div id="billsArea" class="modal-content-area" style="background: #555; padding: 10px;"></div>
+        <div id="billsArea" class="modal-content-area" style="background: #555; padding: 15px; max-width: 950px; margin: 0 auto; overflow-x: auto; border-radius: 0 0 6px 6px;"></div>
     </div>
 
     <!-- Aadhaar Setup Modal when setting new password -->
@@ -895,15 +1008,60 @@
 
     <script>
         let database = JSON.parse(localStorage.getItem('madrasa_db')) || [];
-        let bankDatabase = JSON.parse(localStorage.getItem('madrasa_bank_db')) || [];
+        let legacyBankDb = JSON.parse(localStorage.getItem('madrasa_bank_db')) || [];
         let categories = JSON.parse(localStorage.getItem('madrasa_cats')) || ["مطبخ", "سفر", "تعمیر", "كتب خانہ"];
         let importHistory = JSON.parse(localStorage.getItem('madrasa_import_history')) || [];
         let appPassword = localStorage.getItem('madrasa_pass') || '';
         let appAadhaar = localStorage.getItem('madrasa_aadhaar') || '';
+        let firstOpenDone = localStorage.getItem('madrasa_first_open_done') || '';
         let customHeading = localStorage.getItem('madrasa_heading') || 'بل بنام دارالعلوم رحمانیہ سلیالو کوریگام قاضی گنڈ';
 
+        // Normalize existing entries to include method (Cash / SB / CD) and migrate legacy bank entries without losing data
+        function normalizeDatabase() {
+            let changed = false;
+            database = database.map(row => {
+                let copy = { ...row };
+                if (!copy.id) {
+                    copy.id = 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+                    changed = true;
+                }
+                if (!copy.method) {
+                    copy.method = copy.acc || 'Cash';
+                    changed = true;
+                }
+                return copy;
+            });
+
+            if (Array.isArray(legacyBankDb) && legacyBankDb.length > 0) {
+                let existingIds = new Set(database.map(r => r.id));
+                legacyBankDb.forEach(bRow => {
+                    let bId = bRow.id || ('bank_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6));
+                    if (!existingIds.has(bId)) {
+                        database.push({
+                            id: bId,
+                            date: bRow.date,
+                            method: bRow.acc || bRow.method || 'SB',
+                            item: bRow.item,
+                            mod: bRow.mod,
+                            price: bRow.price
+                        });
+                        existingIds.add(bId);
+                        changed = true;
+                    }
+                });
+                localStorage.removeItem('madrasa_bank_db');
+                legacyBankDb = [];
+            }
+
+            database.sort((a, b) => new Date(a.date) - new Date(b.date));
+            if (changed) {
+                localStorage.setItem('madrasa_db', JSON.stringify(database));
+            }
+        }
+
+        normalizeDatabase();
+
         document.getElementById('entryDate').valueAsDate = new Date();
-        document.getElementById('bankEntryDate').valueAsDate = new Date();
         document.getElementById('settingBillHeading').value = customHeading;
         document.getElementById('settingAadhaarInput').value = appAadhaar;
 
@@ -916,18 +1074,46 @@
             return dateStr;
         }
 
-        window.onload = function() {
-            if(appPassword && appPassword !== '') {
+        function startAppViews() {
+            if (appPassword && appPassword !== '') {
+                document.getElementById('welcomeScreen').style.display = 'none';
                 document.getElementById('loginScreen').style.display = 'block';
                 document.getElementById('mainApp').style.display = 'none';
             } else {
+                document.getElementById('welcomeScreen').style.display = 'none';
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('mainApp').style.display = 'block';
                 renderTable(database);
-                renderBankTable(bankDatabase);
                 updateCategoryDropdowns();
             }
+        }
+
+        window.onload = function() {
+            // Show welcome screen ONLY on very first open when no mobile/ID or first-open flag exists
+            if (!firstOpenDone && (!appAadhaar || appAadhaar === '')) {
+                document.getElementById('welcomeScreen').style.display = 'block';
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'none';
+            } else {
+                if (!firstOpenDone) {
+                    localStorage.setItem('madrasa_first_open_done', '1');
+                }
+                startAppViews();
+            }
         };
+
+        function saveWelcomeMobile() {
+            let mobileVal = document.getElementById('welcomeMobileInput').value.trim();
+            if (!mobileVal) {
+                alert('براہ کرم اپنا موبائل نمبر درج کریں!');
+                return;
+            }
+            appAadhaar = mobileVal;
+            localStorage.setItem('madrasa_aadhaar', appAadhaar);
+            localStorage.setItem('madrasa_first_open_done', '1');
+            document.getElementById('settingAadhaarInput').value = appAadhaar;
+            startAppViews();
+        }
 
         // Close hamburger menu when clicking outside
         window.onclick = function(event) {
@@ -947,10 +1133,9 @@
 
         window.onscroll = function() {
             let dbTabActive = document.getElementById('dbTab').classList.contains('active');
-            let bankDbTabActive = document.getElementById('bankDbTab').classList.contains('active');
             let floatingBtn = document.getElementById('floatingDownBtn');
             
-            if (dbTabActive || bankDbTabActive) {
+            if (dbTabActive) {
                 let activeScrollY = window.scrollY;
                 if (activeScrollY > 150) {
                     floatingBtn.style.display = 'flex';
@@ -974,7 +1159,6 @@
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('mainApp').style.display = 'block';
                 renderTable(database);
-                renderBankTable(bankDatabase);
                 updateCategoryDropdowns();
             } else {
                 alert('غلط پاسورڈ! دوبارہ کوشش کریں۔');
@@ -1034,30 +1218,14 @@
                 } else {
                     floatingBtn.style.display = 'none';
                 }
-            } else if(tabId === 'bankEntryTab') {
-                document.querySelectorAll('.menu-dropdown .tab-btn')[2].classList.add('active');
-                document.getElementById('bankEntryTab').classList.add('active');
-                updateCategoryDropdowns();
-                floatingBtn.style.display = 'none';
-            } else if(tabId === 'bankDbTab') {
-                document.querySelectorAll('.menu-dropdown .tab-btn')[3].classList.add('active');
-                document.getElementById('bankDbTab').classList.add('active');
-                updateCategoryDropdowns();
-                renderBankTable(bankDatabase);
-                
-                if (window.scrollY > 150) {
-                    floatingBtn.style.display = 'flex';
-                } else {
-                    floatingBtn.style.display = 'none';
-                }
             } else if(tabId === 'totalsTab') {
-                document.querySelectorAll('.menu-dropdown .tab-btn')[4].classList.add('active');
+                document.querySelectorAll('.menu-dropdown .tab-btn')[2].classList.add('active');
                 document.getElementById('totalsTab').classList.add('active');
                 updateCategoryDropdowns();
                 renderMasterTotals();
                 floatingBtn.style.display = 'none';
             } else {
-                document.querySelectorAll('.menu-dropdown .tab-btn')[5].classList.add('active');
+                document.querySelectorAll('.menu-dropdown .tab-btn')[3].classList.add('active');
                 document.getElementById('settingsTab').classList.add('active');
                 renderCategoryList();
                 updateSettingsPasswordUI();
@@ -1081,11 +1249,13 @@
             let totalHeight = document.documentElement.scrollHeight - window.innerHeight;
             if (window.scrollY >= totalHeight - 200) {
                 document.getElementById('topAnchor').scrollIntoView({ behavior: 'smooth' });
-                document.getElementById('bankTopAnchor').scrollIntoView({ behavior: 'smooth' });
             } else {
                 document.getElementById('bottomAnchor').scrollIntoView({ behavior: 'smooth' });
-                document.getElementById('bankBottomAnchor').scrollIntoView({ behavior: 'smooth' });
             }
+        }
+
+        function getCheckedValues(selector) {
+            return Array.from(document.querySelectorAll(selector + ':checked')).map(cb => cb.value);
         }
 
         function updateCategoryDropdowns() {
@@ -1095,26 +1265,46 @@
                 select.innerHTML += `<option value="${cat}">${cat}</option>`;
             });
 
-            let filterSelect = document.getElementById('filterMod');
-            let currentFilterVal = filterSelect.value;
-            filterSelect.innerHTML = '<option value="">-- تمام مدات --</option>';
+            let editModSelect = document.getElementById('editEntryMod');
+            if (editModSelect) {
+                let currEditMod = editModSelect.value;
+                editModSelect.innerHTML = '';
+                categories.forEach(cat => {
+                    let sel = (cat === currEditMod) ? 'selected' : '';
+                    editModSelect.innerHTML += `<option value="${cat}" ${sel}>${cat}</option>`;
+                });
+            }
+
+            let filterModBox = document.getElementById('filterModBox');
+            let checkedFilterMods = getCheckedValues('.filter-mod-cb');
+            filterModBox.innerHTML = '';
             categories.forEach(cat => {
-                let selected = (cat === currentFilterVal) ? 'selected' : '';
-                filterSelect.innerHTML += `<option value="${cat}" ${selected}>${cat}</option>`;
+                let checkedAttr = checkedFilterMods.includes(cat) ? 'checked' : '';
+                filterModBox.innerHTML += `
+                    <label class="multi-chip">
+                        <input type="checkbox" class="filter-mod-cb" value="${cat}" ${checkedAttr} onchange="filterData()"> ${cat}
+                    </label>
+                `;
             });
 
-            let bankSelect = document.getElementById('bankEntryMod');
-            bankSelect.innerHTML = '<option value="">-- مد منتخب کریں --</option>';
+            let pdfModBox = document.getElementById('pdfModBox');
+            let checkedPdfMods = getCheckedValues('.pdf-mod-cb');
+            pdfModBox.innerHTML = '';
             categories.forEach(cat => {
-                bankSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+                let checkedAttr = checkedPdfMods.includes(cat) ? 'checked' : '';
+                pdfModBox.innerHTML += `
+                    <label class="multi-chip">
+                        <input type="checkbox" class="pdf-mod-cb" value="${cat}" ${checkedAttr}> ${cat}
+                    </label>
+                `;
             });
 
-            let bankFilterSelect = document.getElementById('bankFilterMod');
-            let currentBankFilterVal = bankFilterSelect.value;
-            bankFilterSelect.innerHTML = '<option value="">-- تمام مدات --</option>';
+            let exportModSelect = document.getElementById('exportModSelect');
+            let currentExportMod = exportModSelect.value;
+            exportModSelect.innerHTML = '<option value="">-- تمام مدات --</option>';
             categories.forEach(cat => {
-                let selected = (cat === currentBankFilterVal) ? 'selected' : '';
-                bankFilterSelect.innerHTML += `<option value="${cat}" ${selected}>${cat}</option>`;
+                let selected = (cat === currentExportMod) ? 'selected' : '';
+                exportModSelect.innerHTML += `<option value="${cat}" ${selected}>${cat}</option>`;
             });
 
             let masterFilterSelect = document.getElementById('masterFilterMod');
@@ -1132,7 +1322,7 @@
             let monthVal = document.getElementById('masterFilterMonth').value;
             let selectedMod = document.getElementById('masterFilterMod').value;
 
-            let filteredNaqd = database.filter(row => {
+            let filtered = database.filter(row => {
                 if (start && row.date < start) return false;
                 if (end && row.date > end) return false;
                 if (monthVal && !row.date.startsWith(monthVal)) return false;
@@ -1140,59 +1330,39 @@
                 return true;
             });
 
-            let filteredBank = bankDatabase.filter(row => {
-                if (start && row.date < start) return false;
-                if (end && row.date > end) return false;
-                if (monthVal && !row.date.startsWith(monthVal)) return false;
-                if (selectedMod && row.mod !== selectedMod) return false;
-                return true;
-            });
+            let grandTotal = 0;
+            let cashTotal = 0;
+            let sbTotal = 0;
+            let cdTotal = 0;
+            let modTotals = {};
 
-            let naqdTotal = 0;
-            let naqdModTotals = {};
-            filteredNaqd.forEach(row => {
+            filtered.forEach(row => {
                 let p = parseFloat(row.price) || 0;
-                naqdTotal += p;
-                if (!naqdModTotals[row.mod]) naqdModTotals[row.mod] = 0;
-                naqdModTotals[row.mod] += p;
+                grandTotal += p;
+                let mth = row.method || 'Cash';
+                if (mth === 'Cash') cashTotal += p;
+                if (mth === 'SB') sbTotal += p;
+                if (mth === 'CD') cdTotal += p;
+
+                if (!modTotals[row.mod]) modTotals[row.mod] = 0;
+                modTotals[row.mod] += p;
             });
 
-            let bankTotal = 0;
-            let bankSbTotal = 0;
-            let bankCdTotal = 0;
-            let bankModTotals = {};
-            filteredBank.forEach(row => {
-                let p = parseFloat(row.price) || 0;
-                bankTotal += p;
-                if (row.acc === 'SB') bankSbTotal += p;
-                if (row.acc === 'CD') bankCdTotal += p;
-                if (!bankModTotals[row.mod]) bankModTotals[row.mod] = 0;
-                bankModTotals[row.mod] += p;
-            });
-
-            let grandTotal = naqdTotal + bankTotal;
-            let combinedMods = {};
-            categories.forEach(cat => {
-                let nVal = naqdModTotals[cat] || 0;
-                let bVal = bankModTotals[cat] || 0;
-                if (nVal > 0 || bVal > 0) {
-                    combinedMods[cat] = nVal + bVal;
-                }
-            });
+            let bankCombined = sbTotal + cdTotal;
 
             let html = `
-                <div class="summary-line"><span>کل مجموعی خرچہ (نقد + بینک):</span> <span><strong>${grandTotal} روپے</strong></span></div>
-                <div class="summary-line"><span>کل نقد خرچہ (Cash):</span> <span><strong>${naqdTotal} روپے</strong></span></div>
-                <div class="summary-line"><span>کل بینک خرچہ (Bank):</span> <span><strong>${bankTotal} روپے</strong></span></div>
-                <div class="summary-line"><span>SB اکاؤنٹ کل خرچہ:</span> <span><strong>${bankSbTotal} روپے</strong></span></div>
-                <div class="summary-line"><span>CD اکاؤنٹ کل خرچہ:</span> <span><strong>${bankCdTotal} روپے</strong></span></div>
+                <div class="summary-line"><span>کل مجموعی خرچہ (SB + CD + Cash):</span> <span><strong>${grandTotal} روپے</strong></span></div>
+                <div class="summary-line"><span>کل بینک خرچہ (SB + CD):</span> <span><strong>${bankCombined} روپے</strong></span></div>
+                <div class="summary-line"><span>Cash خرچہ:</span> <span><strong>${cashTotal} روپے</strong></span></div>
+                <div class="summary-line"><span>SB اکاؤنٹ خرچہ:</span> <span><strong>${sbTotal} روپے</strong></span></div>
+                <div class="summary-line"><span>CD اکاؤنٹ خرچہ:</span> <span><strong>${cdTotal} روپے</strong></span></div>
                 <h4 style="margin-top: 15px; color: #d35400; font-size: 14px;">مدات کے لحاظ سے کل میزان (Categories Totals):</h4>
             `;
 
             let hasMods = false;
-            for (let m in combinedMods) {
+            for (let m in modTotals) {
                 hasMods = true;
-                html += `<div class="summary-line"><span>${m}:</span> <span><strong>${combinedMods[m]} روپے</strong></span></div>`;
+                html += `<div class="summary-line"><span>${m}:</span> <span><strong>${modTotals[m]} روپے</strong></span></div>`;
             }
             if (!hasMods) {
                 html += `<div style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">کوئی مد موجود نہیں ہے</div>`;
@@ -1259,16 +1429,17 @@
         function addEntry() {
             let date = document.getElementById('entryDate').value;
             let item = document.getElementById('entryItem').value;
+            let method = document.getElementById('entryMethod').value || 'Cash';
             let mod = document.getElementById('entryMod').value;
             let price = parseFloat(document.getElementById('entryPrice').value);
 
-            if(!date || !item || !mod || isNaN(price)) {
+            if(!date || !item || !method || !mod || isNaN(price)) {
                 alert('براہ کرم تمام خانے اچھے سے پُر کریں!');
                 return;
             }
 
             let entryId = 'manual_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-            database.push({ id: entryId, date, item, mod, price });
+            database.push({ id: entryId, date, method, item, mod, price });
             database.sort((a, b) => new Date(a.date) - new Date(b.date));
             localStorage.setItem('madrasa_db', JSON.stringify(database));
             
@@ -1277,26 +1448,46 @@
             alert('انٹری کامیابی کے ساتھ محفوظ ہو گئی!');
         }
 
-        function addBankEntry() {
-            let date = document.getElementById('bankEntryDate').value;
-            let acc = document.getElementById('bankEntryAcc').value;
-            let item = document.getElementById('bankEntryItem').value;
-            let mod = document.getElementById('bankEntryMod').value;
-            let price = parseFloat(document.getElementById('bankEntryPrice').value);
+        function openEditEntryModal(entryId) {
+            let target = database.find(r => r.id === entryId);
+            if (!target) return;
 
-            if(!date || !acc || !item || !mod || isNaN(price)) {
-                alert('براہ کرم تمام خانے اچھے سے پُر کریں!');
+            updateCategoryDropdowns();
+            document.getElementById('editEntryId').value = target.id;
+            document.getElementById('editEntryDate').value = target.date || '';
+            document.getElementById('editEntryMethod').value = target.method || 'Cash';
+            document.getElementById('editEntryItem').value = target.item || '';
+            document.getElementById('editEntryMod').value = target.mod || (categories[0] || '');
+            document.getElementById('editEntryPrice').value = target.price;
+            document.getElementById('editEntryModal').style.display = 'block';
+        }
+
+        function closeEditEntryModal() {
+            document.getElementById('editEntryModal').style.display = 'none';
+        }
+
+        function saveEditedEntry() {
+            let id = document.getElementById('editEntryId').value;
+            let date = document.getElementById('editEntryDate').value;
+            let method = document.getElementById('editEntryMethod').value || 'Cash';
+            let item = document.getElementById('editEntryItem').value.trim();
+            let mod = document.getElementById('editEntryMod').value;
+            let price = parseFloat(document.getElementById('editEntryPrice').value);
+
+            if (!date || !item || !method || !mod || isNaN(price)) {
+                alert('براہ کرم تمام خانے درست پُر کریں!');
                 return;
             }
 
-            let entryId = 'bank_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-            bankDatabase.push({ id: entryId, date, acc, item, mod, price });
-            bankDatabase.sort((a, b) => new Date(a.date) - new Date(b.date));
-            localStorage.setItem('madrasa_bank_db', JSON.stringify(bankDatabase));
-            
-            document.getElementById('bankEntryItem').value = '';
-            document.getElementById('bankEntryPrice').value = '';
-            alert('بینک انٹری کامیابی کے ساتھ محفوظ ہو گئی!');
+            let idx = database.findIndex(r => r.id === id);
+            if (idx !== -1) {
+                database[idx] = { ...database[idx], date, method, item, mod, price };
+                database.sort((a, b) => new Date(a.date) - new Date(b.date));
+                localStorage.setItem('madrasa_db', JSON.stringify(database));
+                closeEditEntryModal();
+                filterData();
+                alert('انٹری کامیابی سے اپڈیٹ ہو گئی!');
+            }
         }
 
         function renderTable(data) {
@@ -1306,14 +1497,19 @@
             
             let grandTotal = 0;
             let modTotals = {};
+            let methodTotals = { SB: 0, CD: 0, Cash: 0 };
 
             sortedData.forEach((row, index) => {
                 let p = parseFloat(row.price) || 0;
+                let mth = row.method || 'Cash';
                 grandTotal += p;
                 if(!modTotals[row.mod]) {
                     modTotals[row.mod] = 0;
                 }
                 modTotals[row.mod] += p;
+                if (methodTotals[mth] !== undefined) {
+                    methodTotals[mth] += p;
+                }
 
                 let formattedDate = formatDateUK(row.date);
                 let rowId = row.id || '';
@@ -1322,69 +1518,30 @@
                     <tr>
                         <td>${index + 1}</td>
                         <td>${formattedDate}</td>
+                        <td><strong>${mth}</strong></td>
                         <td>${itemSafe(row.item)}</td>
                         <td>${row.mod}</td>
                         <td>${row.price}</td>
-                        <td><button class="btn btn-danger" onclick="deleteEntry('${rowId}', '${row.date}', '${itemSafe(row.item)}')">حذف</button></td>
+                        <td>
+                            <button class="btn btn-edit" onclick="openEditEntryModal('${rowId}')">ترمیم</button>
+                            <button class="btn btn-danger" onclick="deleteEntry('${rowId}', '${row.date}', '${itemSafe(row.item)}')">حذف</button>
+                        </td>
                     </tr>
                 `;
             });
 
             let summaryHtml = `<div class="summary-line"><span>کل خرچہ:</span> <span><strong>${grandTotal} روپے</strong></span></div>`;
+            summaryHtml += `<div class="summary-line"><span>SB:</span> <span><strong>${methodTotals.SB} روپے</strong></span></div>`;
+            summaryHtml += `<div class="summary-line"><span>CD:</span> <span><strong>${methodTotals.CD} روپے</strong></span></div>`;
+            summaryHtml += `<div class="summary-line"><span>Cash:</span> <span><strong>${methodTotals.Cash} روپے</strong></span></div>`;
             for(let m in modTotals) {
                 summaryHtml += `<div class="summary-line"><span>${m}:</span> <span><strong>${modTotals[m]} روپے</strong></span></div>`;
             }
             document.getElementById('summaryContent').innerHTML = summaryHtml;
         }
 
-        function renderBankTable(data) {
-            let sortedData = [...data].sort((a, b) => new Date(a.date) - new Date(b.date));
-            let tbody = document.getElementById('bankDbTableBody');
-            tbody.innerHTML = '';
-            
-            let grandTotal = 0;
-            let modTotals = {};
-            let accTotals = { SB: 0, CD: 0 };
-
-            sortedData.forEach((row, index) => {
-                let p = parseFloat(row.price) || 0;
-                grandTotal += p;
-                if(!modTotals[row.mod]) {
-                    modTotals[row.mod] = 0;
-                }
-                modTotals[row.mod] += p;
-
-                if(row.acc && accTotals[row.acc] !== undefined) {
-                    accTotals[row.acc] += p;
-                }
-
-                let formattedDate = formatDateUK(row.date);
-                let rowId = row.id || '';
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td>${formattedDate}</td>
-                        <td><strong>${row.acc}</strong></td>
-                        <td>${itemSafe(row.item)}</td>
-                        <td>${row.mod}</td>
-                        <td>${row.price}</td>
-                        <td><button class="btn btn-danger" onclick="deleteBankEntry('${rowId}')">حذف</button></td>
-                    </tr>
-                `;
-            });
-
-            let summaryHtml = `<div class="summary-line"><span>کل خرچہ:</span> <span><strong>${grandTotal} روپے</strong></span></div>`;
-            summaryHtml += `<div class="summary-line"><span>SB اکاؤنٹ کل:</span> <span><strong>${accTotals.SB} روپے</strong></span></div>`;
-            summaryHtml += `<div class="summary-line"><span>CD اکاؤنٹ کل:</span> <span><strong>${accTotals.CD} روپے</strong></span></div>`;
-            for(let m in modTotals) {
-                summaryHtml += `<div class="summary-line"><span>${m}:</span> <span><strong>${modTotals[m]} روپے</strong></span></div>`;
-            }
-            document.getElementById('bankSummaryContent').innerHTML = summaryHtml;
-        }
-
         function itemSafe(str) {
-            return str.replace(/'/g, "\\'");
+            return String(str || '').replace(/'/g, "\\'");
         }
 
         function deleteEntry(rowId, date, item) {
@@ -1399,46 +1556,23 @@
             }
         }
 
-        function deleteBankEntry(rowId) {
-            if(confirm('کیا آپ واقعی اس بینک انٹری کو حذف کرنا چاہتے ہیں؟')) {
-                bankDatabase = bankDatabase.filter(row => row.id !== rowId);
-                localStorage.setItem('madrasa_bank_db', JSON.stringify(bankDatabase));
-                filterBankData();
-            }
-        }
-
         function filterData() {
             let start = document.getElementById('filterStartDate').value;
             let end = document.getElementById('filterEndDate').value;
-            let selectedMod = document.getElementById('filterMod').value;
+            let selectedMethods = getCheckedValues('.filter-method-cb');
+            let selectedMods = getCheckedValues('.filter-mod-cb');
             let keyword = document.getElementById('searchKeyword').value.toLowerCase().trim();
 
             let filtered = database.filter(row => {
+                let mth = row.method || 'Cash';
                 if(start && row.date < start) return false;
                 if(end && row.date > end) return false;
-                if(selectedMod && row.mod !== selectedMod) return false;
+                if(selectedMethods.length > 0 && !selectedMethods.includes(mth)) return false;
+                if(selectedMods.length > 0 && !selectedMods.includes(row.mod)) return false;
                 if(keyword && !row.item.toLowerCase().includes(keyword)) return false;
                 return true;
             });
             renderTable(filtered);
-        }
-
-        function filterBankData() {
-            let start = document.getElementById('bankFilterStartDate').value;
-            let end = document.getElementById('bankFilterEndDate').value;
-            let selectedAcc = document.getElementById('bankFilterAcc').value;
-            let selectedMod = document.getElementById('bankFilterMod').value;
-            let keyword = document.getElementById('bankSearchKeyword').value.toLowerCase().trim();
-
-            let filtered = bankDatabase.filter(row => {
-                if(start && row.date < start) return false;
-                if(end && row.date > end) return false;
-                if(selectedAcc && row.acc !== selectedAcc) return false;
-                if(selectedMod && row.mod !== selectedMod) return false;
-                if(keyword && !row.item.toLowerCase().includes(keyword)) return false;
-                return true;
-            });
-            renderBankTable(filtered);
         }
 
         function filterByMonth() {
@@ -1451,36 +1585,53 @@
             renderTable(filtered);
         }
 
-        function filterBankByMonth() {
-            let monthVal = document.getElementById('bankReportMonthInput').value;
-            if (!monthVal) return;
-
-            let filtered = bankDatabase.filter(row => {
-                return row.date && row.date.startsWith(monthVal);
-            });
-            renderBankTable(filtered);
-        }
-
         function resetReportFilter() {
             document.getElementById('filterStartDate').value = '';
             document.getElementById('filterEndDate').value = '';
-            document.getElementById('filterMod').value = '';
+            document.querySelectorAll('.filter-method-cb, .filter-mod-cb').forEach(cb => cb.checked = false);
             document.getElementById('searchKeyword').value = '';
             document.getElementById('reportMonthInput').value = '';
             renderTable(database);
         }
 
-        function resetBankReportFilter() {
-            document.getElementById('bankFilterStartDate').value = '';
-            document.getElementById('bankFilterEndDate').value = '';
-            document.getElementById('bankFilterAcc').value = '';
-            document.getElementById('bankFilterMod').value = '';
-            document.getElementById('bankSearchKeyword').value = '';
-            document.getElementById('bankReportMonthInput').value = '';
-            renderBankTable(bankDatabase);
+        function getFilteredExportRows() {
+            let exportType = document.getElementById('exportTypeSelect').value;
+            let selectedMod = document.getElementById('exportModSelect').value;
+            let keyword = document.getElementById('exportKeyword').value.toLowerCase().trim();
+            let start = document.getElementById('exportStartDate').value;
+            let end = document.getElementById('exportEndDate').value;
+
+            return database.filter(row => {
+                let mth = row.method || 'Cash';
+                if (start && row.date < start) return false;
+                if (end && row.date > end) return false;
+                if (selectedMod && row.mod !== selectedMod) return false;
+                if (keyword && !row.item.toLowerCase().includes(keyword)) return false;
+
+                if (exportType === 'BANK' && !(mth === 'SB' || mth === 'CD')) return false;
+                if (exportType === 'Cash' && mth !== 'Cash') return false;
+                if (exportType === 'SB' && mth !== 'SB') return false;
+                if (exportType === 'CD' && mth !== 'CD') return false;
+                // ALL and BANK_CASH include SB, CD, Cash
+                return true;
+            });
+        }
+
+        function updateDefaultExportFileName() {
+            let exportType = document.getElementById('exportTypeSelect').value;
+            let userName = document.getElementById('exportUserName').value.trim() || 'Backup';
+            let today = new Date();
+            let dd = String(today.getDate()).padStart(2, '0');
+            let mm = String(today.getMonth() + 1).padStart(2, '0');
+            let yyyy = today.getFullYear();
+            let currentDateStr = `${dd}.${mm}.${yyyy}`;
+            let tag = exportType.toLowerCase();
+            document.getElementById('exportFileNameInput').value = `${userName}_${tag}_${currentDateStr}.json`;
         }
 
         function openExportModal() {
+            updateCategoryDropdowns();
+            updateDefaultExportFileName();
             document.getElementById('exportModal').style.display = 'block';
         }
 
@@ -1490,68 +1641,32 @@
 
         function confirmExportData() {
             let exportType = document.getElementById('exportTypeSelect').value;
-            let userName = document.getElementById('exportUserName').value.trim();
-            if (!userName) {
-                alert('براہ کرم اپنا نام درج کریں!');
+            let customName = document.getElementById('exportFileNameInput').value.trim();
+            if (!customName) {
+                alert('براہ کرم فائل کا نام درج کریں!');
+                return;
+            }
+            if (!customName.toLowerCase().endsWith('.json')) {
+                customName += '.json';
+            }
+
+            let rowsToExport = getFilteredExportRows();
+            if (rowsToExport.length === 0) {
+                alert('منتخب کردہ فلٹرز میں کوئی ڈیٹا موجود نہیں ہے!');
                 return;
             }
 
-            let start = document.getElementById('exportStartDate').value;
-            let end = document.getElementById('exportEndDate').value;
-
-            let today = new Date();
-            let dd = String(today.getDate()).padStart(2, '0');
-            let mm = String(today.getMonth() + 1).padStart(2, '0');
-            let yyyy = today.getFullYear();
-            let currentDateStr = `${dd}.${mm}.${yyyy}`;
-
-            let backupData = {};
-            let fileName = '';
-
-            if (exportType === 'bank') {
-                let exportFilteredBankDb = bankDatabase.filter(row => {
-                    if (start && row.date < start) return false;
-                    if (end && row.date > end) return false;
-                    return true;
-                });
-
-                if (exportFilteredBankDb.length === 0) {
-                    alert('منتخب کردہ تاریخوں میں کوئی بینک ڈیٹا موجود نہیں ہے!');
-                    return;
-                }
-
-                backupData = {
-                    type: 'bank',
-                    database: exportFilteredBankDb,
-                    categories: categories,
-                    customHeading: customHeading
-                };
-                fileName = `${userName}_bank_${currentDateStr}.json`;
-            } else {
-                let exportFilteredDb = database.filter(row => {
-                    if (start && row.date < start) return false;
-                    if (end && row.date > end) return false;
-                    return true;
-                });
-
-                if (exportFilteredDb.length === 0) {
-                    alert('منتخب کردہ تاریخوں میں کوئی نقد ڈیٹا موجود نہیں ہے!');
-                    return;
-                }
-
-                backupData = {
-                    type: 'naqd',
-                    database: exportFilteredDb,
-                    categories: categories,
-                    customHeading: customHeading
-                };
-                fileName = `${userName}_naqd_${currentDateStr}.json`;
-            }
+            let backupData = {
+                type: exportType,
+                database: rowsToExport,
+                categories: categories,
+                customHeading: customHeading
+            };
 
             let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
             let downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", fileName);
+            downloadAnchor.setAttribute("download", customName);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
@@ -1593,15 +1708,12 @@
                 let targetIds = new Set(targetHist.entries.map(e => e.id));
                 
                 database = database.filter(row => !targetIds.has(row.id));
-                bankDatabase = bankDatabase.filter(row => !targetIds.has(row.id));
                 localStorage.setItem('madrasa_db', JSON.stringify(database));
-                localStorage.setItem('madrasa_bank_db', JSON.stringify(bankDatabase));
 
                 importHistory.splice(index, 1);
                 localStorage.setItem('madrasa_import_history', JSON.stringify(importHistory));
 
                 renderTable(database);
-                renderBankTable(bankDatabase);
                 openImportHistoryModal();
                 alert('امپورٹ شدہ ریکارڈ کامیابی سے حذف کر دیا گیا ہے!');
             }
@@ -1618,46 +1730,29 @@
                     if (importedObj.database && Array.isArray(importedObj.database)) {
                         if (confirm('کیا آپ اس بیک اپ فائل سے ڈیٹا امپورٹ کرنا چاہتے ہیں؟')) {
                             let rawEntries = importedObj.database;
-                            let isBankFile = (importedObj.type === 'bank') || file.name.toLowerCase().includes('_bank_');
+                            let isBankFile = (importedObj.type === 'bank' || importedObj.type === 'BANK') || file.name.toLowerCase().includes('_bank_');
 
-                            let allNewEntries = [];
+                            let newEntriesWithIds = rawEntries.map(entry => {
+                                let defaultMethod = isBankFile ? (entry.acc || entry.method || 'SB') : (entry.method || entry.acc || 'Cash');
+                                return {
+                                    id: entry.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+                                    date: entry.date,
+                                    method: defaultMethod,
+                                    item: entry.item,
+                                    mod: entry.mod,
+                                    price: entry.price
+                                };
+                            });
 
-                            if (isBankFile) {
-                                let newBankEntriesWithIds = rawEntries.map(entry => {
-                                    return {
-                                        id: entry.id || ('impb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
-                                        date: entry.date,
-                                        acc: entry.acc || 'SB',
-                                        item: entry.item,
-                                        mod: entry.mod,
-                                        price: entry.price
-                                    };
-                                });
-                                bankDatabase = bankDatabase.concat(newBankEntriesWithIds);
-                                bankDatabase.sort((a, b) => new Date(a.date) - new Date(b.date));
-                                localStorage.setItem('madrasa_bank_db', JSON.stringify(bankDatabase));
-                                allNewEntries = allNewEntries.concat(newBankEntriesWithIds);
-                            } else {
-                                let newNaqdEntriesWithIds = rawEntries.map(entry => {
-                                    return {
-                                        id: entry.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
-                                        date: entry.date,
-                                        item: entry.item,
-                                        mod: entry.mod,
-                                        price: entry.price
-                                    };
-                                });
-                                database = database.concat(newNaqdEntriesWithIds);
-                                database.sort((a, b) => new Date(a.date) - new Date(b.date));
-                                localStorage.setItem('madrasa_db', JSON.stringify(database));
-                                allNewEntries = allNewEntries.concat(newNaqdEntriesWithIds);
-                            }
+                            database = database.concat(newEntriesWithIds);
+                            database.sort((a, b) => new Date(a.date) - new Date(b.date));
+                            localStorage.setItem('madrasa_db', JSON.stringify(database));
 
                             let today = new Date().toISOString();
                             importHistory.push({
                                 fileName: file.name,
                                 importDate: today,
-                                entries: allNewEntries
+                                entries: newEntriesWithIds
                             });
                             localStorage.setItem('madrasa_import_history', JSON.stringify(importHistory));
 
@@ -1673,7 +1768,6 @@
                             }
 
                             renderTable(database);
-                            renderBankTable(bankDatabase);
                             updateCategoryDropdowns();
                             alert('فائل کامیابی سے امپورٹ اور ہسٹری میں محفوظ ہو گئی ہے!');
                         }
@@ -1744,6 +1838,7 @@
             }
             appAadhaar = inputAadhaar;
             localStorage.setItem('madrasa_aadhaar', appAadhaar);
+            localStorage.setItem('madrasa_first_open_done', '1');
             document.getElementById('settingAadhaarInput').value = appAadhaar;
 
             appPassword = pendingNewPass;
@@ -1782,6 +1877,7 @@
             }
             appAadhaar = newAadhaar;
             localStorage.setItem('madrasa_aadhaar', appAadhaar);
+            localStorage.setItem('madrasa_first_open_done', '1');
             alert('نمبر کامیابی سے اپڈیٹ کر دیا گیا ہے!');
         }
 
@@ -1790,7 +1886,6 @@
             if(admPass === 'ADMIN') {
                 if(confirm('کیا آپ تمام ڈیٹا، پاسورڈ اور انٹریز کو مکمل ختم کرنا چاہتے ہیں؟')) {
                     database = [];
-                    bankDatabase = [];
                     importHistory = [];
                     appPassword = '';
                     appAadhaar = '';
@@ -1801,10 +1896,10 @@
                     localStorage.removeItem('madrasa_import_history');
                     localStorage.removeItem('madrasa_pass');
                     localStorage.removeItem('madrasa_aadhaar');
+                    localStorage.removeItem('madrasa_first_open_done');
                     localStorage.removeItem('madrasa_heading');
                     localStorage.removeItem('madrasa_cats');
                     renderTable(database);
-                    renderBankTable(bankDatabase);
                     alert('تمام ڈیٹا ری سیٹ کر دیا گیا ہے!');
                     location.reload();
                 }
@@ -1814,6 +1909,7 @@
         }
 
         function openPdfModal() {
+            updateCategoryDropdowns();
             document.getElementById('pdfModal').style.display = 'block';
         }
 
@@ -1821,190 +1917,96 @@
             document.getElementById('pdfModal').style.display = 'none';
         }
 
-        function openBankPdfModal() {
-            document.getElementById('bankPdfModal').style.display = 'block';
-        }
-
-        function closeBankPdfModal() {
-            document.getElementById('bankPdfModal').style.display = 'none';
-        }
-
         function closeBillPreview() {
             document.getElementById('billPreviewModal').style.display = 'none';
+        }
+
+        let currentBillSessionData = null;
+        let currentPreviewZoom = 1;
+
+        function applyPreviewZoom() {
+            let wrapper = document.getElementById('billsZoomWrapper');
+            let label = document.getElementById('previewZoomLabel');
+            if (wrapper) {
+                wrapper.style.transform = `scale(${currentPreviewZoom})`;
+            }
+            if (label) {
+                label.textContent = `${Math.round(currentPreviewZoom * 100)}%`;
+            }
+        }
+
+        function zoomPreview(delta) {
+            let nextZoom = Math.round((currentPreviewZoom + delta) * 100) / 100;
+            currentPreviewZoom = Math.min(2, Math.max(0.35, nextZoom));
+            applyPreviewZoom();
+        }
+
+        function resetPreviewZoom() {
+            currentPreviewZoom = 1;
+            applyPreviewZoom();
+        }
+
+        function updatePreviewStats(totalBills, totalItems) {
+            let billEl = document.getElementById('previewBillCount');
+            let itemEl = document.getElementById('previewItemCount');
+            if (billEl) billEl.textContent = `کل بل: ${totalBills}`;
+            if (itemEl) itemEl.textContent = `کل اشیاء: ${totalItems}`;
         }
 
         function generateBillsPDF() {
             let start = document.getElementById('pdfStartDate').value;
             let end = document.getElementById('pdfEndDate').value;
+            let selectedMethods = getCheckedValues('.pdf-method-cb');
+            let selectedMods = getCheckedValues('.pdf-mod-cb');
+            let keyword = document.getElementById('pdfSearchKeyword').value.toLowerCase().trim();
             let moarif = document.getElementById('pdfMoarif').value;
             let startBillNo = parseInt(document.getElementById('pdfStartBillNo').value) || 1;
 
             let filtered = database.filter(row => {
+                let mth = row.method || 'Cash';
                 if(start && row.date < start) return false;
                 if(end && row.date > end) return false;
+                if(selectedMethods.length > 0 && !selectedMethods.includes(mth)) return false;
+                if(selectedMods.length > 0 && !selectedMods.includes(row.mod)) return false;
+                if(keyword && !row.item.toLowerCase().includes(keyword)) return false;
                 return true;
             });
 
             if(filtered.length === 0) {
-                alert('منتخب کردہ تاریخوں میں کوئی ڈیٹا موجود نہیں ہے!');
+                alert('منتخب کردہ فلٹرز میں کوئی ڈیٹا موجود نہیں ہے!');
                 return;
             }
 
             filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
             closePdfModal();
 
-            let monthGroups = {};
-            filtered.forEach(item => {
-                let monthKey = item.date.slice(0, 7);
-                if (!monthGroups[monthKey]) {
-                    monthGroups[monthKey] = [];
-                }
-                monthGroups[monthKey].push(item);
-            });
+            currentBillSessionData = {
+                items: filtered.map(r => ({ ...r })),
+                moarif: moarif,
+                startBillNo: startBillNo,
+                cancelledIds: new Set()
+            };
 
-            let itemChunks = [];
-            Object.keys(monthGroups).sort().forEach(monthKey => {
-                let monthItems = monthGroups[monthKey];
-                for (let i = 0; i < monthItems.length; i += 10) {
-                    itemChunks.push(monthItems.slice(i, i + 10));
-                }
-            });
-
-            let billsArea = document.getElementById('billsArea');
-            billsArea.innerHTML = '';
-
-            for (let pIdx = 0; pIdx < itemChunks.length; pIdx += 4) {
-                let pageContainer = document.createElement('div');
-                pageContainer.className = 'page-container';
-
-                for (let b = 0; b < 4; b++) {
-                    let chunkIndex = pIdx + b;
-                    if (chunkIndex < itemChunks.length) {
-                        let chunk = itemChunks[chunkIndex];
-                        let currentBillNo = startBillNo + chunkIndex;
-                        let title = customHeading;
-
-                        let categoryTotals = {};
-                        let totalPrice = 0;
-
-                        chunk.forEach(item => {
-                            let p = parseFloat(item.price) || 0;
-                            totalPrice += p;
-                            if(!categoryTotals[item.mod]) {
-                                categoryTotals[item.mod] = 0;
-                            }
-                            categoryTotals[item.mod] += p;
-                        });
-
-                        let mods = Object.keys(categoryTotals);
-                        let amounts = Object.values(categoryTotals);
-
-                        let tableRows = '';
-                        for (let i = 0; i < 10; i++) {
-                            let npMod = mods[i] !== undefined ? mods[i] : '';
-                            let npAmount = amounts[i] !== undefined ? amounts[i] : '';
-                            
-                            if (i < chunk.length) {
-                                let item = chunk[i];
-                                let formattedItemDate = formatDateUK(item.date);
-                                tableRows += `
-                                    <tr>
-                                        <td>${formattedItemDate}</td>
-                                        <td>${item.item}</td>
-                                        <td>${item.mod}</td>
-                                        <td>${item.price}</td>
-                                        <td>${npMod}</td>
-                                        <td>${npAmount}</td>
-                                    </tr>
-                                `;
-                            } else {
-                                tableRows += `
-                                    <tr>
-                                        <td>&nbsp;</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td>${npMod}</td>
-                                        <td>${npAmount}</td>
-                                    </tr>
-                                `;
-                            }
-                        }
-
-                        pageContainer.innerHTML += `
-                            <div class="bill-card">
-                                <div>
-                                    <div class="bill-header">${title}</div>
-                                    <div class="bill-meta">
-                                        <span>تاریخ اندراج دفتر: ........................</span>
-                                        <span>بل نمبر: ${currentBillNo}</span>
-                                    </div>
-                                    <div class="bill-moarif">معرفت: ${moarif}</div>
-                                    <table class="bill-table">
-                                        <thead>
-                                            <tr>
-                                                <th rowspan="2" style="width: 17%;">تاریخ</th>
-                                                <th rowspan="2" style="width: 27%;">نام اشیاء</th>
-                                                <th rowspan="2" style="width: 14%;">مد</th>
-                                                <th rowspan="2" style="width: 14%;">قیمت</th>
-                                                <th colspan="2" style="width: 28%;">میزان مدات</th>
-                                            </tr>
-                                            <tr>
-                                                <th style="width: 13%;">مد</th>
-                                                <th style="width: 15%;">میزان</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${tableRows}
-                                            <tr class="total-row">
-                                                <td colspan="3" style="text-align: right; padding-right: 4px;">کل میزان</td>
-                                                <td>${totalPrice}</td>
-                                                <td></td>
-                                                <td>${totalPrice}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="signatures">
-                                    <span>دستخط وصول کننده</span>
-                                    <span>دستخط ادا کننده</span>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        pageContainer.innerHTML += `<div class="bill-card" style="visibility: hidden;"></div>`;
-                    }
-                }
-                billsArea.appendChild(pageContainer);
-            }
-
+            resetPreviewZoom();
+            renderBillPreviewPages();
             document.getElementById('billPreviewModal').style.display = 'block';
         }
 
-        function generateBankBillsPDF() {
-            let start = document.getElementById('bankPdfStartDate').value;
-            let end = document.getElementById('bankPdfEndDate').value;
-            let selectedAcc = document.getElementById('bankPdfAcc').value;
-            let moarif = document.getElementById('bankPdfMoarif').value;
-            let startBillNo = parseInt(document.getElementById('bankPdfStartBillNo').value) || 1;
+        function cancelBillEntry(entryId) {
+            if (!currentBillSessionData) return;
+            currentBillSessionData.cancelledIds.add(entryId);
+            renderBillPreviewPages();
+        }
 
-            let filtered = bankDatabase.filter(row => {
-                if(start && row.date < start) return false;
-                if(end && row.date > end) return false;
-                if(selectedAcc && row.acc !== selectedAcc) return false;
-                return true;
-            });
+        function renderBillPreviewPages() {
+            if (!currentBillSessionData) return;
 
-            if(filtered.length === 0) {
-                alert('منتخب کردہ تاریخوں میں کوئی ڈیٹا موجود نہیں ہے!');
-                return;
-            }
-
-            filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
-            closeBankPdfModal();
+            let activeItems = currentBillSessionData.items.filter(item => !currentBillSessionData.cancelledIds.has(item.id));
+            let moarif = currentBillSessionData.moarif;
+            let startBillNo = currentBillSessionData.startBillNo;
 
             let monthGroups = {};
-            filtered.forEach(item => {
+            activeItems.forEach(item => {
                 let monthKey = item.date.slice(0, 7);
                 if (!monthGroups[monthKey]) {
                     monthGroups[monthKey] = [];
@@ -2020,8 +2022,20 @@
                 }
             });
 
+            updatePreviewStats(itemChunks.length, activeItems.length);
+
             let billsArea = document.getElementById('billsArea');
             billsArea.innerHTML = '';
+
+            if (itemChunks.length === 0) {
+                billsArea.innerHTML = '<div style="background:#fff; padding:20px; text-align:center; font-weight:bold;">تمام انٹریز بل سے منسوخ کر دی گئی ہیں۔</div>';
+                return;
+            }
+
+            let zoomWrapper = document.createElement('div');
+            zoomWrapper.id = 'billsZoomWrapper';
+            zoomWrapper.className = 'bills-zoom-wrapper';
+            zoomWrapper.style.transform = `scale(${currentPreviewZoom})`;
 
             for (let pIdx = 0; pIdx < itemChunks.length; pIdx += 4) {
                 let pageContainer = document.createElement('div');
@@ -2057,11 +2071,13 @@
                             if (i < chunk.length) {
                                 let item = chunk[i];
                                 let formattedItemDate = formatDateUK(item.date);
-                                let itemNameWithAcc = `${item.item}. ${item.acc}`;
+                                let mth = item.method || 'Cash';
+                                let displayItemName = (mth === 'SB' || mth === 'CD') ? `${item.item}. ${mth}` : item.item;
+
                                 tableRows += `
                                     <tr>
                                         <td>${formattedItemDate}</td>
-                                        <td>${itemNameWithAcc}</td>
+                                        <td><button type="button" class="cancel-bill-entry-btn" title="Cancel entry in bill" onclick="cancelBillEntry('${item.id}')">&times;</button>${displayItemName}</td>
                                         <td>${item.mod}</td>
                                         <td>${item.price}</td>
                                         <td>${npMod}</td>
@@ -2126,10 +2142,10 @@
                         pageContainer.innerHTML += `<div class="bill-card" style="visibility: hidden;"></div>`;
                     }
                 }
-                billsArea.appendChild(pageContainer);
+                zoomWrapper.appendChild(pageContainer);
             }
 
-            document.getElementById('billPreviewModal').style.display = 'block';
+            billsArea.appendChild(zoomWrapper);
         }
     </script>
 </body>
